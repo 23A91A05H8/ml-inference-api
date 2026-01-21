@@ -56,5 +56,31 @@ async def health_check():
     status_code=status.HTTP_200_OK,
 )
 async def predict(request: PredictionRequest):
+    logger.info(f"Prediction request received: {len(request.data)} samples")
+
+    # ✅ Handle empty input safely
+    if not request.data:
+        return {"predictions": []}
+
     if ml_model is None:
-        logger.error("Prediction requested but model not load
+        logger.error("Prediction requested but model not loaded")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="ML model not loaded",
+        )
+
+    try:
+        predictions = ml_model.predict(request.data)
+        return {"predictions": predictions}
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid input data for prediction",
+        )
+    except Exception:
+        logger.exception("Unexpected prediction error")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error",
+        )
+

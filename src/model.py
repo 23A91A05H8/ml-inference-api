@@ -1,8 +1,8 @@
 import os
 import joblib
 import logging
-from typing import List, Union
 import numpy as np
+from typing import List, Union
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ class MLModel:
             raise RuntimeError("Model not loaded")
 
         try:
-            np_data = np.array(data)
+            np_data = np.array(data, dtype=float)
             predictions = self._model.predict(np_data)
             return predictions.tolist()
         except Exception as e:

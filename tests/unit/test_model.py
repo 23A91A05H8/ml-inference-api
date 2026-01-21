@@ -1,4 +1,3 @@
-import os
 import joblib
 import pytest
 import numpy as np
@@ -27,4 +26,22 @@ def test_model_file_not_found():
         MLModel("non_existent_model.pkl")
 
 
-def test_prediction_success(temp_model_
+def test_prediction_success(temp_model_file):
+    model = MLModel(temp_model_file)
+    data = [[1.0, 2.0, 3.0, 4.0]]
+    preds = model.predict(data)
+    assert preds == [0]
+
+
+def test_prediction_without_model(temp_model_file):
+    model = MLModel(temp_model_file)
+    model._model = None
+    with pytest.raises(RuntimeError):
+        model.predict([[1, 2, 3, 4]])
+
+
+
+def test_prediction_invalid_input(temp_model_file):
+    model = MLModel(temp_model_file)
+    with pytest.raises(ValueError):
+        model.predict([["a", "b", "c", "d"]])
