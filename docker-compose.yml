@@ -1,0 +1,19 @@
+version: "3.8"
+
+services:
+  ml-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ml-inference-api
+    ports:
+      - "8000:${PORT:-8000}"
+    environment:
+      MODEL_PATH: ${MODEL_PATH:-/app/models/my_model.pkl}
+      PORT: ${PORT:-8000}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
